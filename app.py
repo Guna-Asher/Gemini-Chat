@@ -1,7 +1,11 @@
 from flask import Flask, request, jsonify, render_template
 import requests
+import logging
 
 app = Flask(__name__, static_folder='static', template_folder='templates')
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"
 

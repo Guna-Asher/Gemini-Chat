@@ -13,6 +13,11 @@ GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini
 def index():
     return render_template('index.html')
 
+@app.route('/health')
+def health():
+    logger.info("Health check requested")
+    return jsonify({'status': 'healthy'})
+
 @app.route('/api/chat', methods=['POST'])
 def chat():
     data = request.json

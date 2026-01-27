@@ -1,84 +1,232 @@
 # Gemini Chat
 
-A simple Flask-based web chat application that integrates with the Gemini API (Google's generative language API) to provide conversational AI responses. The app allows users to input their Gemini API key and chat with the AI assistant in a context-aware manner.
+A Flask-based web application that integrates with Google's Gemini API to provide conversational AI capabilities. The application supports both text and voice input, delivers AI responses via text-to-speech, and maintains conversation context across exchanges.
 
-## Features
+## 1. Project Overview
 
-- User-friendly chat interface with conversation history.
-- Supports voice input and text-to-speech for responses.
-- Uses Gemini API for generating AI responses.
-- Markdown formatting for clear and visually appealing responses.
-- Runs as a Flask web app with a REST API backend.
+This project addresses the need for a lightweight, accessible interface to interact with large language models. It enables users to engage in natural conversations with Gemini without requiring specialized software or technical setup.
 
-## Project Structure
+The application is designed for scenarios where users need quick access to AI-assisted conversations with minimal configuration. By requiring users to provide their own API key, the application eliminates server-side credential management while maintaining full conversational functionality.
 
-- `app.py`: Main Flask application with routes for the frontend and API.
-- `templates/index.html`: HTML template for the chat interface.
-- `static/style.css`: CSS styles for the UI.
-- `static/script.js`: JavaScript for frontend logic, including chat handling, voice recognition, and text-to-speech.
+## 2. Key Features
 
-## Prerequisites
+- **Conversational Interface**: Real-time chat interface with persistent conversation context
+- **Voice Input**: Browser-based speech recognition using the Web Speech API
+- **Text-to-Speech**: AI responses are read aloud using the SpeechSynthesis API
+- **Markdown Rendering**: AI responses formatted with Markdown for improved readability
+- **Context Awareness**: Conversation history is maintained and sent with each request
+- **Serverless-Ready**: Compatible with Vercel serverless deployment
 
-- Python 3.7+
-- Gemini API key (from Google AI)
+## 3. Tech Stack
 
-## Installation
+| Layer | Technology |
+|-------|------------|
+| Backend | Python 3.7+, Flask 2.3.2 |
+| Frontend | HTML5, CSS3, JavaScript (ES6+) |
+| AI Integration | Google Gemini API |
+| Speech Recognition | Web Speech API (webkitSpeechRecognition) |
+| Text-to-Speech | Web Speech API (SpeechSynthesis) |
+| External Libraries | Marked.js 4.3.0, Requests 2.31.0 |
+| Deployment | Vercel (serverless Python) |
 
-1. Clone the repository:
+## 4. System Architecture
 
-   ```bash
-   git clone <repository-url>
-   cd gemini_web_chat
-   ```
+The application follows a three-tier architecture:
 
-2. (Optional but recommended) Create and activate a virtual environment:
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        Client Tier                           │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │  Browser (HTML/CSS/JS)                              │    │
+│  │  - Chat UI rendering                                │    │
+│  │  - Voice input handling                             │    │
+│  │  - Text-to-speech synthesis                         │    │
+│  │  - Markdown rendering                               │    │
+│  └─────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            │ HTTPS (REST)
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│                      Application Tier                        │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │  Flask Server (app.py)                              │    │
+│  │  - Static file serving                              │    │
+│  │  - API endpoint routing (/api/chat)                 │    │
+│  │  - Conversation context building                    │    │
+│  │  - Request validation and error handling            │    │
+│  └─────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            │ HTTPS (Gemini API)
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│                      External Services                       │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │  Google Generative Language API                     │    │
+│  │  - gemini-2.0-flash model                           │    │
+│  │  - Contextual response generation                   │    │
+│  └─────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────┘
+```
 
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
+## 5. API Design & Data Flow
 
-3. Install dependencies:
+### 5.1 Endpoints
 
-   ```bash
-   pip install flask requests
-   ```
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/` | GET | Serves the chat interface |
+| `/health` | GET | Health check endpoint |
+| `/version` | GET | Returns application version |
+| `/api/chat` | POST | Processes chat messages |
 
-## Running the App Locally
+### 5.2 Chat API Specification
 
-Start the Flask development server:
+**Request**:
+```json
+POST /api/chat
+Content-Type: application/json
+
+{
+  "api_key": "string",
+  "prompt": "string",
+  "history": [
+    {"role": "user", "text": "string"},
+    {"role": "gemini", "text": "string"}
+  ]
+}
+```
+
+**Response (Success)**:
+```json
+{
+  "response": "AI-generated response text"
+}
+```
+
+**Response (Error)**:
+```json
+{
+  "error": "Descriptive error message"
+}
+```
+
+### 5.3 Data Flow Sequence
+
+1. User enters API key and message in the browser
+2. Frontend sends message with conversation history to `/api/chat`
+3. Flask server validates request parameters
+4. Server constructs enhanced prompt with conversation context
+5. Server forwards request to Gemini API with API key header
+6. Gemini API returns generated response
+7. Server extracts text from response and returns to client
+8. Frontend renders Markdown-formatted response
+9. Frontend triggers text-to-speech synthesis
+
+### 5.4 Context Management
+
+The application maintains conversation context by:
+- Storing last 8 message exchanges in client-side memory
+- Formatting history as `**User:**` and `**Gemini:**` prompt segments
+- Appending new message to context before each API call
+
+## 6. Setup & Installation
+
+### 6.1 Prerequisites
+
+- Python 3.7 or higher
+- Gemini API key from Google AI Studio
+
+### 6.2 Installation
+
+Clone the repository:
+```bash
+git clone https://github.com/Guna-Asher/Gemini-Chat
+cd Gemini-Chat
+```
+
+Create and activate virtual environment:
+```bash
+python3 -m venv venv
+source venv/bin/activate  # Linux/macOS
+# venv\Scripts\activate  # Windows
+```
+
+Install dependencies:
+```bash
+pip install flask requests
+```
+
+### 6.3 Running Locally
 
 ```bash
 python app.py
 ```
 
-Open your browser and navigate to `http://127.0.0.1:5000/` to access the chat interface.
+Access the application at `http://127.0.0.1:5000`
 
-## Usage
+## 7. Usage
 
-- Enter your Gemini API key in the input field.
-- Type your message or use the voice input button to speak.
-- The AI assistant will respond with context-aware answers.
-- Responses are formatted with Markdown and read aloud using text-to-speech.
+1. Enter your Gemini API key in the password field
+2. Type a message or click the microphone button for voice input
+3. Press Enter or click Send to submit the message
+4. AI responses appear in the chat window and are read aloud
+5. Use the stop button to halt voice input or speech synthesis
 
-## Deployment
+The application maintains conversation context across messages, enabling follow-up questions and contextual responses.
 
-This app can be deployed to platforms supporting Python Flask apps, such as Vercel (with serverless functions), Heroku, or any cloud provider.
+## 8. Project Structure
 
-### Deploying to Vercel
+```
+Gemini-Chat/
+├── app.py                 # Flask application and API handlers
+├── requirements.txt       # Python dependencies
+├── vercel.json            # Vercel deployment configuration
+├── templates/
+│   └── index.html         # Chat interface template
+└── static/
+    ├── style.css          # UI styling
+    └── script.js          # Frontend logic and speech handling
+```
 
-- Configure the Flask app as a serverless function.
-- Ensure the API key is provided by the user at runtime (not stored server-side).
-- Follow Vercel's Python deployment documentation for setup.
+### 8.1 File Descriptions
 
-## Notes
+- **app.py**: Main Flask application containing all server-side logic including routing, API integration, and error handling
+- **requirements.txt**: Lists Flask and requests as required dependencies
+- **vercel.json**: Configures Vercel for Python serverless deployment
+- **templates/index.html**: Single-page chat interface with input fields and chat display
+- **static/style.css**: Glass-morphism styling with responsive chat layout
+- **static/script.js**: Client-side logic for speech recognition, API communication, and text-to-speech
 
-- The API key is required for each session and is not stored on the server.
-- The app sends conversation history to the Gemini API to maintain context.
-- Voice recognition uses the browser's Web Speech API (webkitSpeechRecognition).
-- Text-to-speech uses the browser's SpeechSynthesis API.
+## 9. Future Improvements
 
-## Acknowledgments
+### 9.1 Authentication & User Management
+- Implement user accounts with persistent API key storage
+- Add OAuth integration for Google authentication
+- Rate limiting per user to control API usage
 
-- Powered by Gemini API &mdash; [Google AI](https://ai.google.dev/)
-- Uses [Marked.js](https://marked.js.org/) for Markdown rendering.
+### 9.2 Conversation Persistence
+- Database integration for conversation history storage
+- Export functionality for chat transcripts
+- Searchable conversation history
+
+### 9.3 Enhanced AI Features
+- Support for multiple Gemini model variants
+- System prompt customization per conversation
+- Function calling capabilities for external API integration
+
+### 9.4 Accessibility & Internationalization
+- Multi-language support for interface and AI responses
+- Enhanced screen reader compatibility
+- Keyboard navigation improvements
+
+### 9.5 Performance & Scalability
+- Response streaming for faster perceived latency
+- Caching layer for repeated queries
+- WebSocket support for real-time bidirectional communication
+
+---
+
+Powered by Google Gemini API
+
